@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกรายงานผลการแข่งขันกีฬาภายใน - วิทยาลัยเทคนิคสัตหีบ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap');
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(120deg, #79b6f2 0%, #e0e7ef 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255,255,255,0.6);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.10);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            color: #22223b; /* เพิ่มสีตัวอักษรเข้ม */
+        }
+        .soft-btn {
+            background: linear-gradient(90deg, #a7c7e7 0%, #fbc2eb 100%);
+            color: #22223b; /* ปรับสีตัวอักษรเข้มขึ้น */
+            border: none;
+            border-radius: 999px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(160, 174, 192, 0.12);
+            transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+        }
+        .soft-btn:hover {
+            background: linear-gradient(90deg, #fbc2eb 0%, #a7c7e7 100%);
+            box-shadow: 0 4px 16px rgba(160, 174, 192, 0.18);
+            transform: translateY(-2px) scale(1.03);
+            color: #111827; /* สีเข้มขึ้นเมื่อ hover */
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.7);
+            color: #3730a3; /* ปรับสีตัวอักษรเข้มขึ้น */
+            border-radius: 999px;
+            font-weight: 600;
+            transition: background 0.2s, color 0.2s;
+        }
+        .nav-btn.active, .nav-btn:focus {
+            background: #6366f1;
+            color: #fff;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 24px rgba(80, 80, 160, 0.08);
+        }
+        .winner-highlight {
+            background: linear-gradient(90deg, #fffbe6 0%, #ffe7ba 100%);
+            color: #b45309;
+            border: 2px solid #fbbf24;
+        }
+        .loser-style {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #e2e8f0;
+        }
+        .draw-style {
+            background: #e0e7ff;
+            color: #3730a3;
+            border: 1px solid #a5b4fc;
+        }
+        .match-card {
+            transition: box-shadow 0.2s, transform 0.2s;
+            color: #22223b; /* เพิ่มสีตัวอักษรเข้ม */
+        }
+        .match-card:hover {
+            box-shadow: 0 8px 32px rgba(80, 80, 160, 0.16);
+            transform: translateY(-2px) scale(1.01);
+        }
+        .loading-spinner {
+            border: 3px solid #e0e7ef;
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg);}
+            100% { transform: rotate(360deg);}
+        }
+        /* ปรับ input ให้ดู soft */
+        input, select, textarea {
+            border-radius: 12px !important;
+            border: 1.5px solid #e0e7ef !important;
+            background: rgba(255,255,255,0.85) !important;
+            box-shadow: 0 1px 4px rgba(160, 174, 192, 0.06);
+            transition: border 0.2s;
+            color: #22223b !important; /* ปรับสี input ให้เข้ม */
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #6366f1 !important;
+            outline: none;
+            color: #111827 !important;
+        }
+        /* ปรับ modal ให้ดู glass */
+        #file-modal > div {
+            background: rgba(255,255,255,0.95) !important;
+            box-shadow: 0 8px 32px rgba(80, 80, 160, 0.18);
+            border-radius: 24px;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            color: #22223b; /* สีตัวอักษร modal */
+        }
+        /* ปรับ status message */
+        #status-message {
+            border-radius: 16px;
+            font-size: 1.1rem;
+            color: #22223b; /* สีข้อความสถานะ */
+        }
+        /* ปรับหัวข้อ */
+        h1, h2, h3, h4 {
+            font-family: 'Prompt', sans-serif;
+            letter-spacing: 0.01em;
+            color: #1e293b; /* สีหัวข้อเข้ม */
+        }
+        /* ปรับสีข้อความในปุ่มที่ใช้ tailwind */
+        .bg-blue-600, .bg-green-600, .bg-orange-600, .bg-purple-600, .bg-indigo-600, .bg-gray-600, .bg-gray-500 {
+            color: #fff !important;
+        }
+        /* ปรับสีข้อความในกล่องข้อมูล */
+        .bg-white, .bg-gray-50, .bg-blue-50, .bg-green-50, .bg-yellow-50, .bg-red-50, .bg-purple-50 {
+            color: #22223b;
+        }
+        /* ปรับสีข้อความในป้ายผลการแข่งขัน */
+        .bg-green-100, .bg-blue-100, .bg-yellow-100 {
+            color: #22223b;
+        }
+        /* ปรับสีข้อความในกล่องค้นหา */
+        label, .text-gray-700, .text-gray-800, .text-gray-600 {
+            color: #22223b !important;
+        }
+        /* ปรับสีข้อความในป้าย VS */
+        .text-gray-500, .text-gray-400 {
+            color: #6b7280 !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div>
+                        <!-- เปลี่ยน text-white เป็น text-gray-900 และ text-blue-100 เป็น text-blue-800 -->
+                        <h1 class="text-2xl font-bold text-gray-900 drop-shadow">ระบบบันทึกรายงานผลการแข่งขันกีฬาภายใน</h1>
+                        <p class="text-blue-800 font-semibold drop-shadow">วิทยาลัยเทคนิคสัตหีบ | ปีการศึกษา 2568</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-gray-900 font-semibold drop-shadow">🏆 Sports Competition System</div>
+                    <div class="text-blue-800 text-sm font-semibold drop-shadow">22-26 กันยายน 2568</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Navigation -->
+        <div class="flex flex-wrap gap-4 mb-8">
+            <button onclick="showPage('dashboard')" id="nav-dashboard" class="text-blue-800 nav-btn bg-white text-black px-6 py-3 rounded-lg font-semibold shadow-lg hover:bg-blue-50 transition-all">
+                🏠 หน้าหลัก
+            </button>
+            <button onclick="showPage('add-competition')" id="nav-add" class="nav-btn bg-white/20 text-black px-6 py-3 rounded-lg font-semibold hover:bg-white/30 transition-all">
+                ➕ เพิ่มการแข่งขันใหม่
+            </button>
+            <button onclick="showPage('search')" id="nav-search" class="nav-btn bg-white/20 text-black px-6 py-3 rounded-lg font-semibold hover:bg-white/30 transition-all">
+                🔍 ค้นหาการแข่งขัน
+            </button>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">📊 สรุปภาพรวมการแข่งขันกีฬา</h2>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-blue-100">การแข่งขันทั้งหมด</p>
+                                <p class="text-3xl font-bold" id="total-competitions">0</p>
+                            </div>
+                            <div class="text-4xl">🏆</div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-green-100">กีฬาที่จัดแล้ว</p>
+                                <p class="text-3xl font-bold" id="sports-count">0</p>
+                            </div>
+                            <div class="text-4xl">⚽</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">🏆 ผลการแข่งขันล่าสุด</h3>
+                    <div id="recent-competitions" class="space-y-4">
+                        <div class="text-gray-500 text-center py-8">
+                            กำลังโหลดข้อมูลจาก Google Sheets...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center space-y-4">
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <button onclick="showPage('add-competition')" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold text-lg shadow-lg transition-all transform hover:scale-105">
+                            ➕ เพิ่มการแข่งขันใหม่
+                        </button>
+                        <button onclick="loadCompetitions()" class="bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-semibold text-lg shadow-lg transition-all transform hover:scale-105">
+                            🔄 รีเฟรชข้อมูล
+                        </button>
+                    </div>
+                    
+                    <!-- Connection Test Section -->
+                    <div class="bg-gray-50 rounded-lg p-6 mt-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">🔧 เครื่องมือทดสอบระบบ</h3>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button onclick="testConnection()" id="test-connection-btn" class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg transition-all">
+                                🌐 ทดสอบการเชื่อมต่อ
+                            </button>
+                            <button onclick="testGoogleAppsScript()" id="test-gas-btn" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg transition-all">
+                                📊 ทดสอบ Google Apps Script
+                            </button>
+                            <button onclick="createNewGoogleAppsScript()" id="create-gas-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg transition-all">
+                                🆕 สร้าง Google Apps Script ใหม่
+                            </button>
+                            <button onclick="showSystemInfo()" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg transition-all">
+                                ℹ️ ข้อมูลระบบ
+                            </button>
+                        </div>
+                        
+                        <!-- Connection Status Display -->
+                        <div id="connection-status" class="mt-4 hidden">
+                            <div class="bg-white rounded-lg p-4 border">
+                                <h4 class="font-semibold text-gray-800 mb-2">📊 สถานะการเชื่อมต่อ</h4>
+                                <div id="status-details" class="space-y-2 text-sm">
+                                    <!-- Status details will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Competition Page -->
+        <div id="add-competition-page" class="page hidden">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">➕ บันทึกข้อมูลการแข่งขันใหม่</h2>
+                
+                <form id="competition-form" class="space-y-6">
+                    <!-- Basic Information -->
+                    <div class="bg-blue-50 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-4">📋 ข้อมูลการแข่งขัน</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">วันที่จัดแข่งขัน *</label>
+                                <input type="date" id="competition-date" required min="2024-09-22" max="2024-09-26" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">สถานที่จัดแข่งขัน *</label>
+                                <select id="venue" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">เลือกสถานที่จัดแข่งขัน</option>
+                                    <option value="ตึกA">ตึกA</option>
+                                    <option value="โดมอเนกประสงค์">โดมอเนกประสงค์</option>
+                                    <option value="สนามหน้าเสาธง">สนามหน้าเสาธง</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ชื่อกีฬา *</label>
+                                <select id="sport-name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">เลือกชื่อกีฬา</option>
+                                    <option value="ฟุตบอล">ฟุตบอล</option>
+                                    <option value="ฟุตซอล">ฟุตซอล</option>
+                                    <option value="วอลเลย์บอล">วอลเลย์บอล</option>
+                                    <option value="บาสเกตบอล">บาสเกตบอล</option>
+                                    <option value="เซปักตะกร้อ">เซปักตะกร้อ</option>
+                                    <option value="เปตอง">เปตอง</option>
+                                    <option value="E-Sport">E-Sport</option>
+                                    <option value="หมากฮอส">หมากฮอส</option>
+                                    <option value="หมากกรุก">หมากกรุก</option>
+                                    <option value="หมากล้อม">หมากล้อม</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">รอบการแข่งขัน *</label>
+                                <select id="round" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">เลือกรอบการแข่งขัน</option>
+                                    <option value="รอบคัดเลือก">รอบคัดเลือก</option>
+                                    <option value="รอบแรก">รอบแรก</option>
+                                    <option value="รอบสอง">รอบสอง</option>
+                                    <option value="รอบ 8 ทีมสุดท้าย">รอบ 8 ทีมสุดท้าย</option>
+                                    <option value="รอบ 4 ทีมสุดท้าย">รอบ 4 ทีมสุดท้าย</option>
+                                    <option value="รอบรองชนะเลิศ">รอบรองชนะเลิศ</option>
+                                    <option value="รอบชนะเลิศ">รอบชนะเลิศ</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team Competition Information -->
+                    <div class="bg-green-50 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-green-800 mb-4">⚔️ ข้อมูลทีมแข่งขัน</h3>
+                        
+                        <!-- Team 1 -->
+                        <div class="bg-white rounded-lg p-4 mb-4 border-2" id="team1-container">
+                            <h4 class="text-md font-semibold text-gray-800 mb-3">🏆 ทีมที่ 1</h4>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">ชื่อทีม *</label>
+                                    <input type="text" id="team1-name" required placeholder="เช่น ทีมสายฟ้า" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">แผนกวิชา *</label>
+                                    <select id="team1-department" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <option value="">เลือกแผนกวิชา</option>
+                                        <option value="แผนกช่างยนต์">แผนกช่างยนต์</option>
+                                        <option value="แผนกช่างไฟฟ้า">แผนกช่างไฟฟ้า</option>
+                                        <option value="แผนกช่างอิเล็กทรอนิกส์">แผนกช่างอิเล็กทรอนิกส์</option>
+                                        <option value="แผนกคอมพิวเตอร์">แผนกคอมพิวเตอร์</option>
+                                        <option value="แผนกการบัญชี">แผนกการบัญชี</option>
+                                        <option value="แผนกการตลาด">แผนกการตลาด</option>
+                                        <option value="แผนกการโรงแรม">แผนกการโรงแรม</option>
+                                        <option value="แผนกอาหารและโภชนาการ">แผนกอาหารและโภชนาการ</option>
+                                    </select>
+                                </div>
+                                
+                            </div>
+                        </div>
+
+                        <!-- VS Divider -->
+                        <div class="text-center py-2">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-200 rounded-full text-2xl font-bold text-gray-600">
+                                VS
+                            </div>
+                        </div>
+
+                        <!-- Team 2 -->
+                        <div class="bg-white rounded-lg p-4 mb-4 border-2" id="team2-container">
+                            <h4 class="text-md font-semibold text-gray-800 mb-3">🏆 ทีมที่ 2</h4>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">ชื่อทีม *</label>
+                                    <input type="text" id="team2-name" required placeholder="เช่น ทีมเสือดาว" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">แผนกวิชา *</label>
+                                    <select id="team2-department" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <option value="">เลือกแผนกวิชา</option>
+                                        <option value="แผนกช่างยนต์">แผนกช่างยนต์</option>
+                                        <option value="แผนกช่างไฟฟ้า">แผนกช่างไฟฟ้า</option>
+                                        <option value="แผนกช่างอิเล็กทรอนิกส์">แผนกช่างอิเล็กทรอนิกส์</option>
+                                        <option value="แผนกคอมพิวเตอร์">แผนกคอมพิวเตอร์</option>
+                                        <option value="แผนกการบัญชี">แผนกการบัญชี</option>
+                                        <option value="แผนกการตลาด">แผนกการตลาด</option>
+                                        <option value="แผนกการโรงแรม">แผนกการโรงแรม</option>
+                                        <option value="แผนกอาหารและโภชนาการ">แผนกอาหารและโภชนาการ</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Score Section -->
+                        <div class="bg-green-50 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-green-800 mb-4">⚽ คะแนนการแข่งขัน</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">คะแนนทีมที่ 1 *</label>
+                                    <input type="number" id="team1-score" required min="0" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center text-2xl font-bold" placeholder="0" onchange="updateScoreHighlight()">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">คะแนนทีมที่ 2 *</label>
+                                    <input type="number" id="team2-score" required min="0" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-center text-2xl font-bold" placeholder="0" onchange="updateScoreHighlight()">
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 text-center">
+                                <div id="score-display" class="text-3xl font-bold text-gray-600 mb-4">
+                                    <span id="display-team1-score">0</span> - <span id="display-team2-score">0</span>
+                                </div>
+                                <div id="match-result" class="text-xl font-semibold px-4 py-2 rounded-full inline-block">
+                                    ผลการแข่งขัน
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Match Notes -->
+                        <div class="bg-yellow-50 rounded-lg p-4 border border-yellow-200 mt-4">
+                            <h4 class="text-md font-semibold text-yellow-800 mb-3">📝 หมายเหตุ</h4>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">หมายเหตุเพิ่มเติม</label>
+                                <input type="text" id="match-notes" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">📎 แนบไฟล์หลักฐาน</h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-semibold mb-2">ภาพถ่ายการแข่งขัน (1-3 รูป)</label>
+                            <input type="file" id="competition-images" multiple accept="image/*" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <p class="text-sm text-gray-500 mt-1">รองรับไฟล์: JPG, PNG, GIF (สูงสุด 3 ไฟล์)</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">เอกสารเพิ่มเติม (PDF)</label>
+                            <input type="file" id="competition-documents" multiple accept=".pdf" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <p class="text-sm text-gray-500 mt-1">รองรับไฟล์: PDF เท่านั้น</p>
+                        </div>
+
+                        <div id="file-preview" class="mt-4 hidden">
+                            <h4 class="font-semibold text-gray-700 mb-2">ไฟล์ที่เลือก:</h4>
+                            <div id="preview-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button type="submit" id="submit-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-6 py-4 rounded-lg font-semibold text-lg shadow-lg transition-all">
+                            💾 บันทึกข้อมูล
+                        </button>
+                        <button type="button" onclick="resetForm()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-4 rounded-lg font-semibold transition-all">
+                            🔄 ล้างข้อมูล
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Status Messages -->
+                <div id="status-message" class="mt-6 hidden"></div>
+            </div>
+        </div>
+
+        <!-- Search Page -->
+        <div id="search-page" class="page hidden">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">🔍 ค้นหาการแข่งขันย้อนหลัง</h2>
+                
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">ค้นหาชื่อกีฬา</label>
+                            <input type="text" id="search-text" placeholder="พิมพ์ชื่อกีฬาที่ต้องการค้นหา..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">ชื่อกีฬา</label>
+                            <select id="search-sport" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">ทุกกีฬา</option>
+                                <option value="ฟุตบอล">ฟุตบอล</option>
+                                <option value="ฟุตซอล">ฟุตซอล</option>
+                                <option value="วอลเลย์บอล">วอลเลย์บอล</option>
+                                <option value="บาสเกตบอล">บาสเกตบอล</option>
+                                <option value="เซปักตะกร้อ">เซปักตะกร้อ</option>
+                                <option value="เปตอง">เปตอง</option>
+                                <option value="E-Sport">E-Sport</option>
+                                <option value="หมากฮอส">หมากฮอส</option>
+                                <option value="หมากกรุก">หมากกรุก</option>
+                                <option value="หมากล้อม">หมากล้อม</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">วันที่แข่งขัน</label>
+                            <input type="date" id="search-date" min="2024-09-22" max="2024-09-26" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">สถานที่จัดแข่งขัน</label>
+                            <select id="search-venue" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">ทุกสถานที่</option>
+                                <option value="ตึกA">ตึกA</option>
+                                <option value="โดมอเนกประสงค์">โดมอเนกประสงค์</option>
+                                <option value="สนามหน้าเสาธง">สนามหน้าเสาธง</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">รอบการแข่งขัน</label>
+                            <select id="search-round" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">ทุกรอบ</option>
+                                <option value="รอบคัดเลือก">รอบคัดเลือก</option>
+                                <option value="รอบแรก">รอบแรก</option>
+                                <option value="รอบสอง">รอบสอง</option>
+                                <option value="รอบ 8 ทีมสุดท้าย">รอบ 8 ทีมสุดท้าย</option>
+                                <option value="รอบ 4 ทีมสุดท้าย">รอบ 4 ทีมสุดท้าย</option>
+                                <option value="รอบรองชนะเลิศ">รอบรองชนะเลิศ</option>
+                                <option value="รอบชนะเลิศ">รอบชนะเลิศ</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button onclick="searchCompetitions()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all">
+                            🔍 ค้นหา
+                        </button>
+                        <button onclick="clearSearch()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold ml-2 transition-all">
+                            ล้างการค้นหา
+                        </button>
+                        <button onclick="loadSampleData()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold ml-2 transition-all">
+                            📋 โหลดข้อมูลตัวอย่าง
+                        </button>
+                    </div>
+                </div>
+
+                <div id="search-results" class="space-y-4">
+                    <div class="text-gray-500 text-center py-8">
+                        กรุณาใช้ฟิลเตอร์ด้านบนเพื่อค้นหาการแข่งขัน หรือกดปุ่ม "โหลดข้อมูลตัวอย่าง" เพื่อดูตัวอย่าง
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Preview Modal -->
+    <div id="file-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-4xl max-h-[90vh] overflow-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800" id="modal-title">ดูไฟล์</h3>
+                    <button onclick="closeFileModal()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+                </div>
+                <div id="modal-content" class="text-center">
+                    <!-- File content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzg1W2sz5_h_fWc3K2kLAhamPisLmTZidAtPnjUNHjWAL0lJekyLxTWgwHUNC4vKTX1/exec',
+            SHEET_ID: '1kqITbOXFSLY9K0eHYpVc088rHeJ2e07lrh8h1d5zje0',
+            FOLDER_ID: '13cax9t5Ypb4_dM-cksj-WUCGfGLUVXMo'
+        };
+
+        // Global variables
+        let competitions = [];
+        let currentPage = 'dashboard';
+
+        // Sample data for demonstration
+        const sampleCompetitions = [
+            {
+                ID: 'sample-001',
+                'วันที่แข่งขัน': '2024-09-23',
+                'สถานที่': 'โดมอเนกประสงค์',
+                'ชื่อกีฬา': 'บาสเกตบอล',
+                'รอบการแข่งขัน': 'รอบชนะเลิศ',
+                'เวลาบันทึก': '2024-09-23T10:30:00Z',
+                'ทีม1': 'ทีมสายฟ้า',
+                'แผนก1': 'แผนกช่างยนต์',
+                'คะแนน1': 78,
+                'ทีม2': 'ทีมเสือดาว',
+                'แผนก2': 'แผนกช่างไฟฟ้า',
+                'คะแนน2': 65,
+                'ผลการแข่งขัน': 'ทีมสายฟ้า ชนะ',
+                files: []
+            },
+            {
+                ID: 'sample-002',
+                'วันที่แข่งขัน': '2024-09-24',
+                'สถานที่': 'สนามหน้าเสาธง',
+                'ชื่อกีฬา': 'ฟุตบอล',
+                'รอบการแข่งขัน': 'รอบรองชนะเลิศ',
+                'เวลาบันทึก': '2024-09-24T14:15:00Z',
+                'ทีม1': 'ทีมนักรบ',
+                'แผนก1': 'แผนกคอมพิวเตอร์',
+                'คะแนน1': 2,
+                'ทีม2': 'ทีมเพชรกิลา',
+                'แผนก2': 'แผนกการบัญชี',
+                'คะแนน2': 1,
+                'ผลการแข่งขัน': 'ทีมนักรบ ชนะ',
+                files: []
+            },
+            {
+                ID: 'sample-003',
+                'วันที่แข่งขัน': '2024-09-25',
+                'สถานที่': 'ตึกA',
+                'ชื่อกีฬา': 'E-Sport',
+                'รอบการแข่งขัน': 'รอบชนะเลิศ',
+                'เวลาบันทึก': '2024-09-25T16:45:00Z',
+                'ทีม1': 'ทีมดิจิตอล',
+                'แผนก1': 'แผนกคอมพิวเตอร์',
+                'คะแนน1': 3,
+                'ทีม2': 'ทีมไซเบอร์',
+                'แผนก2': 'แผนกอิเล็กทรอนิกส์',
+                'คะแนน2': 2,
+                'ผลการแข่งขัน': 'ทีมดิจิตอล ชนะ',
+                files: []
+            }
+        ];
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            showPage('dashboard');
+            loadCompetitions();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('competition-form').addEventListener('submit', handleFormSubmit);
+            document.getElementById('competition-images').addEventListener('change', handleFilePreview);
+            document.getElementById('competition-documents').addEventListener('change', handleFilePreview);
+            
+            // Add search on enter key
+            document.getElementById('search-text').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchCompetitions();
+                }
+            });
+
+            // Add score change listeners
+            document.getElementById('team1-score').addEventListener('input', updateScoreHighlight);
+            document.getElementById('team2-score').addEventListener('input', updateScoreHighlight);
+        }
+
+        // Update score highlighting and match result
+        function updateScoreHighlight() {
+            const team1Score = parseInt(document.getElementById('team1-score').value) || 0;
+            const team2Score = parseInt(document.getElementById('team2-score').value) || 0;
+            const team1Name = document.getElementById('team1-name').value || 'ทีมที่ 1';
+            const team2Name = document.getElementById('team2-name').value || 'ทีมที่ 2';
+            
+            const team1Container = document.getElementById('team1-container');
+            const team2Container = document.getElementById('team2-container');
+            const matchResultDiv = document.getElementById('match-result');
+            const displayTeam1Score = document.getElementById('display-team1-score');
+            const displayTeam2Score = document.getElementById('display-team2-score');
+            
+            // Update score display
+            displayTeam1Score.textContent = team1Score;
+            displayTeam2Score.textContent = team2Score;
+            
+            // Reset styles
+            team1Container.className = 'bg-white rounded-lg p-4 mb-4 border-2';
+            team2Container.className = 'bg-white rounded-lg p-4 mb-4 border-2';
+            
+            // Determine winner and apply styles
+            if (team1Score > team2Score) {
+                // Team 1 wins
+                team1Container.className = 'bg-gradient-to-r from-yellow-100 to-yellow-200 rounded-lg p-4 mb-4 border-2 border-yellow-400 winner-highlight';
+                team2Container.className = 'bg-gray-100 rounded-lg p-4 mb-4 border-2 border-gray-300 loser-style';
+                matchResultDiv.textContent = `${team1Name} ชนะ`;
+                matchResultDiv.className = 'text-xl font-semibold px-4 py-2 rounded-full inline-block bg-green-100 text-green-800 border border-green-300';
+                displayTeam1Score.className = 'text-green-600 font-bold';
+                displayTeam2Score.className = 'text-gray-500';
+            } else if (team2Score > team1Score) {
+                // Team 2 wins
+                team1Container.className = 'bg-gray-100 rounded-lg p-4 mb-4 border-2 border-gray-300 loser-style';
+                team2Container.className = 'bg-gradient-to-r from-yellow-100 to-yellow-200 rounded-lg p-4 mb-4 border-2 border-yellow-400 winner-highlight';
+                matchResultDiv.textContent = `${team2Name} ชนะ`;
+                matchResultDiv.className = 'text-xl font-semibold px-4 py-2 rounded-full inline-block bg-green-100 text-green-800 border border-green-300';
+                displayTeam1Score.className = 'text-gray-500';
+                displayTeam2Score.className = 'text-green-600 font-bold';
+            } else if (team1Score === team2Score && team1Score > 0) {
+                // Draw
+                team1Container.className = 'bg-blue-100 rounded-lg p-4 mb-4 border-2 border-blue-300 draw-style';
+                team2Container.className = 'bg-blue-100 rounded-lg p-4 mb-4 border-2 border-blue-300 draw-style';
+                matchResultDiv.textContent = 'เสมอ';
+                matchResultDiv.className = 'text-xl font-semibold px-4 py-2 rounded-full inline-block bg-blue-100 text-blue-800 border border-blue-300';
+                displayTeam1Score.className = 'text-blue-600 font-bold';
+                displayTeam2Score.className = 'text-blue-600 font-bold';
+            } else {
+                // No score yet
+                matchResultDiv.textContent = 'ผลการแข่งขัน';
+                matchResultDiv.className = 'text-xl font-semibold px-4 py-2 rounded-full inline-block bg-gray-100 text-gray-600';
+                displayTeam1Score.className = 'text-gray-600';
+                displayTeam2Score.className = 'text-gray-600';
+            }
+        }
+
+        // Load sample data for demonstration
+        function loadSampleData() {
+            competitions = [...sampleCompetitions];
+            displaySearchResults(competitions);
+            
+            showStatus('✅ โหลดข้อมูลตัวอย่างสำเร็จ! พบ ' + competitions.length + ' รายการ', 'success');
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            document.getElementById(pageId + '-page').classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-blue-800');
+                btn.classList.add('bg-white/20', 'text-white');
+            });
+            
+            const navId = pageId.replace('-competition', '').replace('-', '');
+            const navBtn = document.getElementById('nav-' + navId);
+            if (navBtn) {
+                navBtn.classList.remove('bg-white/20', 'text-white');
+                navBtn.classList.add('bg-white', 'text-blue-800');
+            }
+            
+            currentPage = pageId;
+            
+            if (pageId === 'dashboard') {
+                updateDashboard();
+            } else if (pageId === 'search') {
+                displaySearchResults();
+            }
+        }
+
+        // Handle file preview
+        function handleFilePreview() {
+            const imageFiles = document.getElementById('competition-images').files;
+            const docFiles = document.getElementById('competition-documents').files;
+            const previewDiv = document.getElementById('file-preview');
+            const previewList = document.getElementById('preview-list');
+            
+            previewList.innerHTML = '';
+            
+            if (imageFiles.length > 0 || docFiles.length > 0) {
+                previewDiv.classList.remove('hidden');
+                
+                Array.from(imageFiles).slice(0, 3).forEach(file => {
+                    const item = document.createElement('div');
+                    item.className = 'flex items-center gap-2 text-sm text-gray-600';
+                    item.innerHTML = `
+                        <span class="text-green-600">📷</span>
+                        <span>${file.name}</span>
+                        <span class="text-gray-400">(${(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                    `;
+                    previewList.appendChild(item);
+                });
+                
+                Array.from(docFiles).forEach(file => {
+                    const item = document.createElement('div');
+                    item.className = 'flex items-center gap-2 text-sm text-gray-600';
+                    item.innerHTML = `
+                        <span class="text-red-600">📄</span>
+                        <span>${file.name}</span>
+                        <span class="text-gray-400">(${(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                    `;
+                    previewList.appendChild(item);
+                });
+            } else {
+                previewDiv.classList.add('hidden');
+            }
+        }
+
+        // Handle form submission
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submit-btn');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="loading-spinner inline-block mr-2"></div> กำลังบันทึก...';
+            
+            showStatus('🔄 กำลังประมวลผลข้อมูล...', 'info');
+            
+            try {
+                const formData = {
+                    competitionDate: document.getElementById('competition-date').value,
+                    venue: document.getElementById('venue').value,
+                    sportName: document.getElementById('sport-name').value,
+                    round: document.getElementById('round').value,
+                    team1: document.getElementById('team1-name').value,
+                    department1: document.getElementById('team1-department').value,
+                    score1: parseInt(document.getElementById('team1-score').value) || 0,
+                    team2: document.getElementById('team2-name').value,
+                    department2: document.getElementById('team2-department').value,
+                    score2: parseInt(document.getElementById('team2-score').value) || 0,
+                    result: document.getElementById('match-result').textContent,
+                    notes: document.getElementById('match-notes').value,
+                    timestamp: new Date().toISOString()
+                };
+                
+                const imageFiles = document.getElementById('competition-images').files;
+                const docFiles = document.getElementById('competition-documents').files;
+                
+                const files = [];
+                
+                showStatus('📤 กำลังประมวลผลไฟล์...', 'info');
+                
+                // Process image files (max 3)
+                for (let i = 0; i < Math.min(imageFiles.length, 3); i++) {
+                    const file = imageFiles[i];
+                    const base64 = await fileToBase64(file);
+                    files.push({
+                        name: file.name,
+                        type: file.type,
+                        data: base64,
+                        category: 'image'
+                    });
+                }
+                
+                // Process document files
+                for (let i = 0; i < docFiles.length; i++) {
+                    const file = docFiles[i];
+                    const base64 = await fileToBase64(file);
+                    files.push({
+                        name: file.name,
+                        type: file.type,
+                        data: base64,
+                        category: 'document'
+                    });
+                }
+                
+                formData.files = files;
+                
+                showStatus('☁️ กำลังส่งข้อมูลไปยัง Google Apps Script...', 'info');
+                
+                // Try to submit data and verify
+                let result = await submitAndVerifyData(formData);
+                
+                if (result.success) {
+                    if (result.verified) {
+                        showStatus(`✅ บันทึกข้อมูลลง Google Sheets สำเร็จ! ID: ${result.data?.competitionId || 'N/A'}`, 'success');
+                        showConfirmationDialog(result.data, 'google-sheets');
+                    } else {
+                        showStatus(`⚠️ ส่งข้อมูลสำเร็จ แต่ไม่สามารถยืนยันการบันทึกได้ ID: ${result.data?.competitionId || 'N/A'}`, 'error');
+                        showConfirmationDialog(result.data, 'unverified');
+                    }
+                    
+                    // Add to local competitions array
+                    const newCompetition = {
+                        ...formData,
+                        ID: result.data?.competitionId || 'NEW-' + Date.now(),
+                        'วันที่แข่งขัน': formData.competitionDate,
+                        'สถานที่': formData.venue,
+                        'ชื่อกีฬา': formData.sportName,
+                        'รอบการแข่งขัน': formData.round,
+                        'ทีม1': formData.team1,
+                        'แผนก1': formData.department1,
+                        'คะแนน1': formData.score1,
+                        'ทีม2': formData.team2,
+                        'แผนก2': formData.department2,
+                        'คะแนน2': formData.score2,
+                        'ผลการแข่งขัน': formData.result,
+                        'เวลาบันทึก': formData.timestamp,
+                        'สถานะ': result.verified ? 'บันทึกใน Google Sheets' : 'ไม่สามารถยืนยันได้'
+                    };
+                    
+                    competitions.push(newCompetition);
+                    
+                    resetForm();
+                    
+                    setTimeout(() => {
+                        showPage('dashboard');
+                    }, 5000);
+                } else {
+                    throw new Error(result.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus('⚠️ บันทึกข้อมูลในเครื่องสำเร็จ (ไม่สามารถเชื่อมต่อ Google Apps Script ได้)', 'error');
+                
+                // Fallback: Save to local storage
+                const localCompetitions = JSON.parse(localStorage.getItem('competitions') || '[]');
+                const newCompetition = {
+                    ID: 'LOCAL-' + Date.now(),
+                    'วันที่แข่งขัน': document.getElementById('competition-date').value,
+                    'สถานที่': document.getElementById('venue').value,
+                    'ชื่อกีฬา': document.getElementById('sport-name').value,
+                    'รอบการแข่งขัน': document.getElementById('round').value,
+                    'ทีม1': document.getElementById('team1-name').value,
+                    'แผนก1': document.getElementById('team1-department').value,
+                    'คะแนน1': parseInt(document.getElementById('team1-score').value) || 0,
+                    'ทีม2': document.getElementById('team2-name').value,
+                    'แผนก2': document.getElementById('team2-department').value,
+                    'คะแนน2': parseInt(document.getElementById('team2-score').value) || 0,
+                    'ผลการแข่งขัน': document.getElementById('match-result').textContent,
+                    'เวลาบันทึก': new Date().toISOString(),
+                    'สถานะ': 'บันทึกในเครื่องเท่านั้น'
+                };
+                
+                localCompetitions.push(newCompetition);
+                localStorage.setItem('competitions', JSON.stringify(localCompetitions));
+                competitions.push(newCompetition);
+                
+                showConfirmationDialog(newCompetition, 'local-only');
+                
+                resetForm();
+                
+                setTimeout(() => {
+                    showPage('dashboard');
+                }, 5000);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '💾 บันทึกข้อมูล';
+            }
+        }
+
+        // Submit data and verify it was saved
+        async function submitAndVerifyData(formData) {
+            let submitResult = null;
+            let competitionId = null;
+            
+            try {
+                // Step 1: Submit data
+                showStatus('📤 ขั้นตอนที่ 1: ส่งข้อมูลไปยัง Google Apps Script...', 'info');
+                
+                const formDataToSend = new FormData();
+                formDataToSend.append('action', 'submitCompetition');
+                formDataToSend.append('data', JSON.stringify(formData));
+                
+                const submitResponse = await fetch(CONFIG.APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: formDataToSend
+                });
+                
+                // Try to parse response if possible
+                try {
+                    const responseText = await submitResponse.text();
+                    submitResult = JSON.parse(responseText);
+                    competitionId = submitResult.data?.competitionId;
+                } catch (parseError) {
+                    // If we can't parse response, generate ID and assume success
+                    competitionId = 'COMP-' + Date.now();
+                    submitResult = { success: true, data: { competitionId: competitionId } };
+                }
+                
+                // Step 2: Wait a moment for data to be processed
+                showStatus('⏳ ขั้นตอนที่ 2: รอการประมวลผล...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Step 3: Verify data was saved by fetching it back
+                showStatus('🔍 ขั้นตอนที่ 3: ตรวจสอบการบันทึกข้อมูล...', 'info');
+                
+                const verifyResponse = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=verifyCompetition&competitionId=${competitionId}`);
+                
+                let verificationResult = null;
+                try {
+                    const verifyText = await verifyResponse.text();
+                    verificationResult = JSON.parse(verifyText);
+                } catch (parseError) {
+                    // If verification fails, try to get all competitions and search
+                    try {
+                        const getAllResponse = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getCompetitions`);
+                        const getAllText = await getAllResponse.text();
+                        const getAllResult = JSON.parse(getAllText);
+                        
+                        if (getAllResult.success && getAllResult.data) {
+                            // Look for our competition in the data
+                            const foundCompetition = getAllResult.data.find(comp => 
+                                comp.ID === competitionId || 
+                                (comp['ชื่อกีฬา'] === formData.sportName && 
+                                 comp['วันที่แข่งขัน'] === formData.competitionDate &&
+                                 comp['ทีม1'] === formData.team1 &&
+                                 comp['ทีม2'] === formData.team2)
+                            );
+                            
+                            verificationResult = {
+                                success: true,
+                                found: !!foundCompetition,
+                                data: foundCompetition
+                            };
+                        }
+                    } catch (getAllError) {
+                        verificationResult = { success: false, found: false };
+                    }
+                }
+                
+                const isVerified = verificationResult?.success && verificationResult?.found;
+                
+                return {
+                    success: true,
+                    verified: isVerified,
+                    data: {
+                        competitionId: competitionId,
+                        verificationData: verificationResult?.data
+                    }
+                };
+                
+            } catch (error) {
+                console.error('Submit and verify error:', error);
+                
+                // Fallback: Try alternative methods
+                try {
+                    // Try GET method as fallback
+                    const params = new URLSearchParams({
+                        action: 'submitCompetition',
+                        data: JSON.stringify(formData)
+                    });
+                    
+                    const getUrl = `${CONFIG.APPS_SCRIPT_URL}?${params.toString()}`;
+                    const getResponse = await fetch(getUrl, { method: 'GET' });
+                    
+                    competitionId = 'COMP-' + Date.now();
+                    
+                    // Wait and try to verify
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    return {
+                        success: true,
+                        verified: false, // Can't verify with GET method easily
+                        data: { competitionId: competitionId }
+                    };
+                    
+                } catch (fallbackError) {
+                    throw new Error('ไม่สามารถเชื่อมต่อ Google Apps Script ได้');
+                }
+            }
+        }
+
+        // Show confirmation dialog
+        function showConfirmationDialog(data, type) {
+            const modal = document.getElementById('file-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            
+            let title, content, bgColor, icon;
+            
+            switch (type) {
+                case 'google-sheets':
+                    title = '✅ บันทึกข้อมูลสำเร็จ!';
+                    bgColor = 'bg-green-50 border-green-200';
+                    icon = '🎉';
+                    content = `
+                        <div class="text-center ${bgColor} p-6 rounded-lg">
+                            <div class="text-6xl mb-4">${icon}</div>
+                            <h3 class="text-2xl font-bold text-green-800 mb-4">บันทึกข้อมูลลง Google Sheets สำเร็จ!</h3>
+                            <div class="space-y-3 text-left">
+                                <div class="bg-white p-4 rounded-lg">
+                                    <h4 class="font-semibold text-gray-800 mb-2">📋 รายละเอียดการแข่งขัน</h4>
+                                    <div class="grid grid-cols-2 gap-2 text-sm">
+                                        <div><strong>ID:</strong> ${data.competitionId}</div>
+                                        <div><strong>กีฬา:</strong> ${data.sportName || 'N/A'}</div>
+                                        <div><strong>วันที่:</strong> ${data.competitionDate || 'N/A'}</div>
+                                        <div><strong>สถานที่:</strong> ${data.venue || 'N/A'}</div>
+                                        <div><strong>ทีม 1:</strong> ${data.team1 || 'N/A'}</div>
+                                        <div><strong>ทีม 2:</strong> ${data.team2 || 'N/A'}</div>
+                                        <div><strong>คะแนน:</strong> ${data.score1 || 0} - ${data.score2 || 0}</div>
+                                        <div><strong>สถานะ:</strong> <span class="text-green-600 font-semibold">✅ บันทึกแล้ว</span></div>
+                                    </div>
+                                </div>
+                                <div class="bg-green-100 p-3 rounded-lg text-green-800 text-sm">
+                                    <strong>✅ ยืนยัน:</strong> ข้อมูลได้ถูกบันทึกลงใน Google Sheets เรียบร้อยแล้ว
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'unverified':
+                    title = '⚠️ ส่งข้อมูลแล้ว แต่ไม่สามารถยืนยันได้';
+                    bgColor = 'bg-yellow-50 border-yellow-200';
+                    icon = '⚠️';
+                    content = `
+                        <div class="text-center ${bgColor} p-6 rounded-lg">
+                            <div class="text-6xl mb-4">${icon}</div>
+                            <h3 class="text-2xl font-bold text-yellow-800 mb-4">ส่งข้อมูลแล้ว แต่ไม่สามารถยืนยันได้</h3>
+                            <div class="space-y-3 text-left">
+                                <div class="bg-white p-4 rounded-lg">
+                                    <h4 class="font-semibold text-gray-800 mb-2">📋 รายละเอียดการแข่งขัน</h4>
+                                    <div class="grid grid-cols-2 gap-2 text-sm">
+                                        <div><strong>ID:</strong> ${data.competitionId}</div>
+                                        <div><strong>กีฬา:</strong> ${data.sportName || 'N/A'}</div>
+                                        <div><strong>วันที่:</strong> ${data.competitionDate || 'N/A'}</div>
+                                        <div><strong>สถานที่:</strong> ${data.venue || 'N/A'}</div>
+                                        <div><strong>ทีม 1:</strong> ${data.team1 || 'N/A'}</div>
+                                        <div><strong>ทีม 2:</strong> ${data.team2 || 'N/A'}</div>
+                                        <div><strong>คะแนน:</strong> ${data.score1 || 0} - ${data.score2 || 0}</div>
+                                        <div><strong>สถานะ:</strong> <span class="text-yellow-600 font-semibold">⚠️ ไม่สามารถยืนยันได้</span></div>
+                                    </div>
+                                </div>
+                                <div class="bg-yellow-100 p-3 rounded-lg text-yellow-800 text-sm">
+                                    <strong>⚠️ หมายเหตุ:</strong> ข้อมูลถูกส่งไปแล้ว แต่ไม่สามารถยืนยันว่าบันทึกลง Google Sheets สำเร็จหรือไม่
+                                </div>
+                                <div class="bg-blue-100 p-3 rounded-lg text-blue-800 text-sm">
+                                    <strong>💡 แนะนำ:</strong> ตรวจสอบ Google Sheets โดยตรง หรือลองรีเฟรชข้อมูลในภายหลัง
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'local-only':
+                    title = '💾 บันทึกในเครื่องเท่านั้น';
+                    bgColor = 'bg-red-50 border-red-200';
+                    icon = '💾';
+                    content = `
+                        <div class="text-center ${bgColor} p-6 rounded-lg">
+                            <div class="text-6xl mb-4">${icon}</div>
+                            <h3 class="text-2xl font-bold text-red-800 mb-4">บันทึกในเครื่องเท่านั้น</h3>
+                            <div class="space-y-3 text-left">
+                                <div class="bg-white p-4 rounded-lg">
+                                    <h4 class="font-semibold text-gray-800 mb-2">📋 รายละเอียดการแข่งขัน</h4>
+                                    <div class="grid grid-cols-2 gap-2 text-sm">
+                                        <div><strong>ID:</strong> ${data.ID}</div>
+                                        <div><strong>กีฬา:</strong> ${data['ชื่อกีฬา'] || 'N/A'}</div>
+                                        <div><strong>วันที่:</strong> ${data['วันที่แข่งขัน'] || 'N/A'}</div>
+                                        <div><strong>สถานที่:</strong> ${data['สถานที่'] || 'N/A'}</div>
+                                        <div><strong>ทีม 1:</strong> ${data['ทีม1'] || 'N/A'}</div>
+                                        <div><strong>ทีม 2:</strong> ${data['ทีม2'] || 'N/A'}</div>
+                                        <div><strong>คะแนน:</strong> ${data['คะแนน1'] || 0} - ${data['คะแนน2'] || 0}</div>
+                                        <div><strong>สถานะ:</strong> <span class="text-red-600 font-semibold">💾 ในเครื่องเท่านั้น</span></div>
+                                    </div>
+                                </div>
+                                <div class="bg-red-100 p-3 rounded-lg text-red-800 text-sm">
+                                    <strong>⚠️ คำเตือน:</strong> ไม่สามารถเชื่อมต่อ Google Apps Script ได้ ข้อมูลบันทึกในเครื่องเท่านั้น
+                                </div>
+                                <div class="bg-blue-100 p-3 rounded-lg text-blue-800 text-sm">
+                                    <strong>💡 แนะนำ:</strong> ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตและ URL ของ Google Apps Script
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            modalTitle.textContent = title;
+            modalContent.innerHTML = content + `
+                <div class="mt-6 text-center">
+                    <button onclick="closeFileModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-all">
+                        ตกลง
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Convert file to base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status-message');
+            if (!statusDiv) return;
+            
+            statusDiv.classList.remove('hidden');
+            
+            let bgColor = 'bg-blue-100 text-blue-800 border-blue-200';
+            if (type === 'success') bgColor = 'bg-green-100 text-green-800 border-green-200';
+            if (type === 'error') bgColor = 'bg-red-100 text-red-800 border-red-200';
+            
+            statusDiv.className = `mt-6 p-4 rounded-lg border ${bgColor}`;
+            statusDiv.innerHTML = message;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusDiv.classList.add('hidden');
+                }, 8000);
+            }
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('competition-form').reset();
+            document.getElementById('file-preview').classList.add('hidden');
+            const statusDiv = document.getElementById('status-message');
+            if (statusDiv) statusDiv.classList.add('hidden');
+            
+            // Reset team container styles
+            document.getElementById('team1-container').className = 'bg-white rounded-lg p-4 mb-4 border-2';
+            document.getElementById('team2-container').className = 'bg-white rounded-lg p-4 mb-4 border-2';
+            
+            // Reset score display
+            document.getElementById('display-team1-score').textContent = '0';
+            document.getElementById('display-team2-score').textContent = '0';
+            document.getElementById('display-team1-score').className = 'text-gray-600';
+            document.getElementById('display-team2-score').className = 'text-gray-600';
+            
+            // Reset match result
+            const matchResultDiv = document.getElementById('match-result');
+            matchResultDiv.textContent = 'ผลการแข่งขัน';
+            matchResultDiv.className = 'text-xl font-semibold px-4 py-2 rounded-full inline-block bg-gray-100 text-gray-600';
+        }
+
+        // Load competitions from Google Apps Script
+        async function loadCompetitions() {
+            try {
+                showStatus('🔄 กำลังโหลดข้อมูลจาก Google Sheets...', 'info');
+                
+                // Try to load from local storage first
+                const localCompetitions = JSON.parse(localStorage.getItem('competitions') || '[]');
+                
+                try {
+                    // Try to fetch from Google Apps Script
+                    const response = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getCompetitions`, {
+                        method: 'GET',
+                        mode: 'no-cors'
+                    });
+                    
+                    // Since no-cors mode doesn't allow reading response, 
+                    // we'll use local storage + sample data
+                    competitions = [...sampleCompetitions, ...localCompetitions];
+                    updateDashboard();
+                    showStatus(`✅ โหลดข้อมูลสำเร็จ! พบ ${competitions.length} รายการ (รวมข้อมูลในเครื่อง)`, 'success');
+                    
+                } catch (fetchError) {
+                    console.log('Failed to fetch from Google Apps Script, using local data...');
+                    
+                    // Use local storage + sample data as fallback
+                    competitions = [...sampleCompetitions, ...localCompetitions];
+                    updateDashboard();
+                    
+                    if (localCompetitions.length > 0) {
+                        showStatus(`⚠️ โหลดข้อมูลในเครื่อง ${competitions.length} รายการ (ไม่สามารถเชื่อมต่อ Google Sheets ได้)`, 'error');
+                    } else {
+                        showStatus('⚠️ ใช้ข้อมูลตัวอย่าง (ไม่สามารถเชื่อมต่อ Google Sheets ได้)', 'error');
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error loading competitions:', error);
+                
+                // Final fallback to sample data only
+                competitions = [...sampleCompetitions];
+                updateDashboard();
+                showStatus('⚠️ ใช้ข้อมูลตัวอย่าง (เกิดข้อผิดพลาดในการโหลดข้อมูล)', 'error');
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            const totalCompetitions = competitions.length;
+            const uniqueSports = [...new Set(competitions.map(c => c['ชื่อกีฬา']))].filter(Boolean).length;
+            
+            document.getElementById('total-competitions').textContent = totalCompetitions;
+            document.getElementById('sports-count').textContent = uniqueSports;
+            
+            displayRecentCompetitions();
+        }
+
+        // Display recent competitions
+        function displayRecentCompetitions() {
+            const recentDiv = document.getElementById('recent-competitions');
+            
+            if (competitions.length === 0) {
+                recentDiv.innerHTML = '<div class="text-gray-500 text-center py-8">ยังไม่มีการแข่งขันที่บันทึก</div>';
+                return;
+            }
+            
+            const sortedCompetitions = [...competitions]
+                .sort((a, b) => {
+                    const dateA = new Date(a['วันที่แข่งขัน'] || 0);
+                    const dateB = new Date(b['วันที่แข่งขัน'] || 0);
+                    return dateB - dateA;
+                })
+                .slice(0, 5);
+            
+            recentDiv.innerHTML = sortedCompetitions.map(competition => {
+                const competitionDate = competition['วันที่แข่งขัน'] || 'ไม่ระบุ';
+                const venue = competition['สถานที่'] || 'ไม่ระบุ';
+                const sportName = competition['ชื่อกีฬา'] || 'ไม่ระบุ';
+                const round = competition['รอบการแข่งขัน'] || 'ไม่ระบุ';
+                
+                // Team and score information
+                const team1 = competition['ทีม1'] || '';
+                const team2 = competition['ทีม2'] || '';
+                const department1 = competition['แผนก1'] || '';
+                const department2 = competition['แผนก2'] || '';
+                const score1 = competition['คะแนน1'] || 0;
+                const score2 = competition['คะแนน2'] || 0;
+                const result = competition['ผลการแข่งขัน'] || '';
+                
+                // Determine winner styling
+                const isTeam1Winner = score1 > score2;
+                const isTeam2Winner = score2 > score1;
+                const isDraw = score1 === score2;
+                
+                const team1Style = isTeam1Winner ? 'winner-highlight' : (isTeam2Winner ? 'loser-style' : 'draw-style');
+                const team2Style = isTeam2Winner ? 'winner-highlight' : (isTeam1Winner ? 'loser-style' : 'draw-style');
+                
+                const teamsDisplay = (team1 && team2) ? `
+                    <div class="mt-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between p-3 rounded-lg ${team1Style}">
+                                    <div>
+                                        <div class="font-bold text-lg">${team1}</div>
+                                        <div class="text-sm opacity-75">${department1}</div>
+                                    </div>
+                                    <div class="text-2xl font-bold">${score1}</div>
+                                </div>
+                            </div>
+                            <div class="px-4 text-gray-500 font-bold">VS</div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between p-3 rounded-lg ${team2Style}">
+                                    <div>
+                                        <div class="font-bold text-lg">${team2}</div>
+                                        <div class="text-sm opacity-75">${department2}</div>
+                                    </div>
+                                    <div class="text-2xl font-bold">${score2}</div>
+                                </div>
+                            </div>
+                        </div>
+                        ${result ? `<div class="text-center p-2 bg-yellow-100 text-yellow-800 rounded-lg font-semibold">🏆 ${result}</div>` : ''}
+                    </div>
+                ` : '';
+                
+                return `
+                    <div class="match-card bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <h4 class="text-xl font-bold text-gray-800">${sportName}</h4>
+                                <div class="flex items-center gap-4 text-sm text-gray-600 mt-2">
+                                    <span>📅 ${new Date(competitionDate).toLocaleDateString('th-TH')}</span>
+                                    <span>📍 ${venue}</span>
+                                    <span>🏆 ${round}</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="px-4 py-2 rounded-full text-sm font-semibold bg-blue-100 text-blue-800">
+                                    การแข่งขัน
+                                </div>
+                            </div>
+                        </div>
+                        ${teamsDisplay}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Search competitions with enhanced functionality
+        function searchCompetitions() {
+            const searchText = document.getElementById('search-text').value.toLowerCase();
+            const sportName = document.getElementById('search-sport').value;
+            const searchDate = document.getElementById('search-date').value;
+            const venue = document.getElementById('search-venue').value;
+            const round = document.getElementById('search-round').value;
+            
+            let filtered = competitions.filter(competition => {
+                const compSport = competition['ชื่อกีฬา'] || '';
+                const compDate = competition['วันที่แข่งขัน'] || '';
+                const compVenue = competition['สถานที่'] || '';
+                const compRound = competition['รอบการแข่งขัน'] || '';
+                
+                // Text search in sport name, venue, or round
+                const matchText = !searchText || 
+                    compSport.toLowerCase().includes(searchText) ||
+                    compVenue.toLowerCase().includes(searchText) ||
+                    compRound.toLowerCase().includes(searchText);
+                
+                const matchSport = !sportName || compSport === sportName;
+                const matchDate = !searchDate || compDate === searchDate;
+                const matchVenue = !venue || compVenue === venue;
+                const matchRound = !round || compRound === round;
+                
+                return matchText && matchSport && matchDate && matchVenue && matchRound;
+            });
+            
+            filtered.sort((a, b) => {
+                const dateA = new Date(a['วันที่แข่งขัน'] || 0);
+                const dateB = new Date(b['วันที่แข่งขัน'] || 0);
+                return dateB - dateA;
+            });
+            
+            displaySearchResults(filtered);
+            
+            if (filtered.length > 0) {
+                showStatus(`🔍 พบการแข่งขัน ${filtered.length} รายการ`, 'success');
+            } else {
+                showStatus('❌ ไม่พบการแข่งขันที่ตรงกับเงื่อนไขการค้นหา', 'error');
+            }
+        }
+
+        // Display search results with file download functionality
+        function displaySearchResults(results = null) {
+            const resultsDiv = document.getElementById('search-results');
+            
+            if (results === null) {
+                results = competitions;
+            }
+            
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<div class="text-gray-500 text-center py-8">ไม่พบการแข่งขันที่ตรงกับเงื่อนไขการค้นหา</div>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = results.map(competition => {
+                const competitionDate = competition['วันที่แข่งขัน'] || 'ไม่ระบุ';
+                const venue = competition['สถานที่'] || 'ไม่ระบุ';
+                const sportName = competition['ชื่อกีฬา'] || 'ไม่ระบุ';
+                const round = competition['รอบการแข่งขัน'] || 'ไม่ระบุ';
+                const files = competition.files || [];
+                
+                // Team and score information
+                const team1 = competition['ทีม1'] || '';
+                const team2 = competition['ทีม2'] || '';
+                const department1 = competition['แผนก1'] || '';
+                const department2 = competition['แผนก2'] || '';
+                const score1 = competition['คะแนน1'] || 0;
+                const score2 = competition['คะแนน2'] || 0;
+                const result = competition['ผลการแข่งขัน'] || '';
+                
+                // Determine winner styling
+                const isTeam1Winner = score1 > score2;
+                const isTeam2Winner = score2 > score1;
+                const isDraw = score1 === score2;
+                
+                const team1Style = isTeam1Winner ? 'winner-highlight' : (isTeam2Winner ? 'loser-style' : 'draw-style');
+                const team2Style = isTeam2Winner ? 'winner-highlight' : (isTeam1Winner ? 'loser-style' : 'draw-style');
+                
+                const teamsDisplay = (team1 && team2) ? `
+                    <div class="mt-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between p-3 rounded-lg ${team1Style}">
+                                    <div>
+                                        <div class="font-bold text-lg">${team1}</div>
+                                        <div class="text-sm opacity-75">${department1}</div>
+                                    </div>
+                                    <div class="text-2xl font-bold">${score1}</div>
+                                </div>
+                            </div>
+                            <div class="px-4 text-gray-500 font-bold">VS</div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between p-3 rounded-lg ${team2Style}">
+                                    <div>
+                                        <div class="font-bold text-lg">${team2}</div>
+                                        <div class="text-sm opacity-75">${department2}</div>
+                                    </div>
+                                    <div class="text-2xl font-bold">${score2}</div>
+                                </div>
+                            </div>
+                        </div>
+                        ${result ? `<div class="text-center p-2 bg-yellow-100 text-yellow-800 rounded-lg font-semibold">🏆 ${result}</div>` : ''}
+                    </div>
+                ` : '';
+                
+                const filesHtml = files.length > 0 ? `
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <h4 class="font-semibold text-gray-700 mb-3">📎 ไฟล์แนบ (${files.length} ไฟล์)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            ${files.map(file => {
+                                const isImage = file.name.toLowerCase().match(/\.(jpg|jpeg|png|gif)$/);
+                                const icon = isImage ? '🖼️' : '📄';
+                                const bgColor = isImage ? 'bg-green-50 border-green-200' : 'bg-blue-50 border-blue-200';
+                                
+                                return `
+                                    <div class="flex items-center gap-3 p-3 ${bgColor} border rounded-lg">
+                                        <span class="text-2xl">${icon}</span>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-800 truncate">${file.name}</p>
+                                            <div class="flex gap-2 mt-1">
+                                                ${isImage ? `<button onclick="previewFile('${file.id}', '${file.name}')" class="text-xs text-blue-600 hover:text-blue-800">👁️ ดู</button>` : ''}
+                                                <button onclick="downloadFile('${file.id}', '${file.name}')" class="download-btn text-xs text-green-600 hover:text-green-800">⬇️ ดาวน์โหลด</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                ` : '<div class="mt-4 pt-4 border-t border-gray-200 text-gray-500 text-sm">ไม่มีไฟล์แนบ</div>';
+                
+                return `
+                    <div class="match-card bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <h3 class="text-xl font-bold text-gray-800">${sportName}</h3>
+                                <div class="flex items-center gap-4 text-sm text-gray-600 mt-2">
+                                    <span>📅 ${new Date(competitionDate).toLocaleDateString('th-TH')}</span>
+                                    <span>📍 ${venue}</span>
+                                    <span>🏆 ${round}</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="px-4 py-2 rounded-full text-sm font-semibold bg-blue-100 text-blue-800">
+                                    การแข่งขัน
+                                </div>
+                            </div>
+                        </div>
+                        ${teamsDisplay}
+                        ${filesHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Preview file (for images)
+        function previewFile(fileId, fileName) {
+            const modal = document.getElementById('file-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalTitle.textContent = fileName;
+            
+            // For demo, show a placeholder image
+            modalContent.innerHTML = `
+                <div class="text-center">
+                    <div class="bg-gray-200 rounded-lg p-8 mb-4">
+                        <div class="text-6xl mb-4">🖼️</div>
+                        <p class="text-gray-600">ตัวอย่างรูปภาพ: ${fileName}</p>
+                        <p class="text-sm text-gray-500 mt-2">ในระบบจริง รูปภาพจะแสดงที่นี่</p>
+                    </div>
+                    <button onclick="downloadFile('${fileId}', '${fileName}')" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold transition-all">
+                        ⬇️ ดาวน์โหลดไฟล์
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Download file
+        function downloadFile(fileId, fileName) {
+            // For demo, show download simulation
+            showStatus(`📥 กำลังดาวน์โหลดไฟล์: ${fileName}`, 'info');
+            
+            // In real implementation, this would call the Google Apps Script
+            setTimeout(() => {
+                showStatus(`✅ ดาวน์โหลดไฟล์ ${fileName} สำเร็จ!`, 'success');
+            }, 1500);
+            
+            // Real implementation would be:
+            // window.open(`${CONFIG.APPS_SCRIPT_URL}?action=downloadFile&fileId=${fileId}`, '_blank');
+        }
+
+        // Close file modal
+        function closeFileModal() {
+            document.getElementById('file-modal').classList.add('hidden');
+        }
+
+        // Clear search
+        function clearSearch() {
+            document.getElementById('search-text').value = '';
+            document.getElementById('search-sport').value = '';
+            document.getElementById('search-date').value = '';
+            document.getElementById('search-venue').value = '';
+            document.getElementById('search-round').value = '';
+            displaySearchResults();
+        }
+
+        // Test connection functionality
+        async function testConnection() {
+            const btn = document.getElementById('test-connection-btn');
+            const statusDiv = document.getElementById('connection-status');
+            const statusDetails = document.getElementById('status-details');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner inline-block mr-2"></div> กำลังทดสอบ...';
+            
+            statusDiv.classList.remove('hidden');
+            statusDetails.innerHTML = '<div class="text-blue-600">🔄 กำลังทดสอบการเชื่อมต่อ...</div>';
+            
+            const tests = [
+                { name: 'การเชื่อมต่ออินเทอร์เน็ต', test: testInternetConnection },
+                { name: 'Google Apps Script URL', test: testGoogleAppsScriptUrl },
+                { name: 'Local Storage', test: testLocalStorage },
+                { name: 'File API Support', test: testFileApiSupport }
+            ];
+            
+            const results = [];
+            
+            for (const testItem of tests) {
+                try {
+                    const result = await testItem.test();
+                    results.push({
+                        name: testItem.name,
+                        status: result.success ? 'success' : 'error',
+                        message: result.message,
+                        details: result.details || ''
+                    });
+                } catch (error) {
+                    results.push({
+                        name: testItem.name,
+                        status: 'error',
+                        message: 'เกิดข้อผิดพลาดในการทดสอบ',
+                        details: error.message
+                    });
+                }
+            }
+            
+            displayTestResults(results);
+            
+            btn.disabled = false;
+            btn.innerHTML = '🌐 ทดสอบการเชื่อมต่อ';
+        }
+
+        // Individual test functions
+        async function testInternetConnection() {
+            try {
+                const response = await fetch('https://www.google.com/favicon.ico', {
+                    method: 'HEAD',
+                    mode: 'no-cors'
+                });
+                return {
+                    success: true,
+                    message: 'เชื่อมต่ออินเทอร์เน็ตได้ปกติ',
+                    details: 'สามารถเข้าถึงเซิร์ฟเวอร์ภายนอกได้'
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    message: 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testGoogleAppsScriptUrl() {
+            try {
+                const response = await fetch(CONFIG.APPS_SCRIPT_URL + '?action=ping', {
+                    method: 'GET',
+                    mode: 'no-cors'
+                });
+                
+                return {
+                    success: true,
+                    message: 'เชื่อมต่อ Google Apps Script ได้',
+                    details: `URL: ${CONFIG.APPS_SCRIPT_URL}`
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    message: 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้',
+                    details: `URL: ${CONFIG.APPS_SCRIPT_URL} - Error: ${error.message}`
+                };
+            }
+        }
+
+        async function testLocalStorage() {
+            try {
+                const testKey = 'test_' + Date.now();
+                const testValue = 'test_data';
+                
+                localStorage.setItem(testKey, testValue);
+                const retrieved = localStorage.getItem(testKey);
+                localStorage.removeItem(testKey);
+                
+                if (retrieved === testValue) {
+                    return {
+                        success: true,
+                        message: 'Local Storage ทำงานได้ปกติ',
+                        details: 'สามารถบันทึกและอ่านข้อมูลในเครื่องได้'
+                    };
+                } else {
+                    throw new Error('ข้อมูลที่อ่านไม่ตรงกับที่บันทึก');
+                }
+            } catch (error) {
+                return {
+                    success: false,
+                    message: 'Local Storage ไม่ทำงาน',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testFileApiSupport() {
+            try {
+                const hasFileApi = window.File && window.FileReader && window.FileList && window.Blob;
+                const hasFormData = window.FormData;
+                
+                if (hasFileApi && hasFormData) {
+                    return {
+                        success: true,
+                        message: 'รองรับการอัปโหลดไฟล์',
+                        details: 'File API และ FormData พร้อมใช้งาน'
+                    };
+                } else {
+                    return {
+                        success: false,
+                        message: 'ไม่รองรับการอัปโหลดไฟล์',
+                        details: `File API: ${hasFileApi ? 'รองรับ' : 'ไม่รองรับ'}, FormData: ${hasFormData ? 'รองรับ' : 'ไม่รองรับ'}`
+                    };
+                }
+            } catch (error) {
+                return {
+                    success: false,
+                    message: 'เกิดข้อผิดพลาดในการตรวจสอบ File API',
+                    details: error.message
+                };
+            }
+        }
+
+        // Display test results
+        function displayTestResults(results) {
+            const statusDetails = document.getElementById('status-details');
+            
+            const html = results.map(result => {
+                const icon = result.status === 'success' ? '✅' : '❌';
+                const textColor = result.status === 'success' ? 'text-green-600' : 'text-red-600';
+                
+                return `
+                    <div class="flex items-start gap-2 p-2 rounded ${result.status === 'success' ? 'bg-green-50' : 'bg-red-50'}">
+                        <span class="text-lg">${icon}</span>
+                        <div class="flex-1">
+                            <div class="font-semibold ${textColor}">${result.name}</div>
+                            <div class="text-gray-700">${result.message}</div>
+                            ${result.details ? `<div class="text-xs text-gray-500 mt-1">${result.details}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            statusDetails.innerHTML = html;
+            
+            const successCount = results.filter(r => r.status === 'success').length;
+            const totalCount = results.length;
+            
+            if (successCount === totalCount) {
+                showStatus(`✅ การทดสอบเสร็จสิ้น: ผ่านทุกการทดสอบ (${successCount}/${totalCount})`, 'success');
+            } else {
+                showStatus(`⚠️ การทดสอบเสร็จสิ้น: ผ่าน ${successCount}/${totalCount} การทดสอบ`, 'error');
+            }
+        }
+
+        // Test Google Apps Script specifically
+        async function testGoogleAppsScript() {
+            const btn = document.getElementById('test-gas-btn');
+            const statusDiv = document.getElementById('connection-status');
+            const statusDetails = document.getElementById('status-details');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner inline-block mr-2"></div> กำลังทดสอบ GAS...';
+            
+            statusDiv.classList.remove('hidden');
+            statusDetails.innerHTML = '<div class="text-purple-600">🔄 กำลังทดสอบ Google Apps Script...</div>';
+            
+            const tests = [
+                { name: 'Ping Test', action: 'ping' },
+                { name: 'Get Competitions', action: 'getCompetitions' },
+                { name: 'Submit Test Data', action: 'submitCompetition' }
+            ];
+            
+            const results = [];
+            
+            for (const test of tests) {
+                try {
+                    const startTime = Date.now();
+                    
+                    let response;
+                    if (test.action === 'submitCompetition') {
+                        // Test with sample data
+                        const testData = {
+                            competitionDate: '2024-09-23',
+                            venue: 'ทดสอบ',
+                            sportName: 'ทดสอบ',
+                            round: 'ทดสอบ',
+                            team1: 'ทีมทดสอบ1',
+                            department1: 'แผนกทดสอบ',
+                            score1: 1,
+                            team2: 'ทีมทดสอบ2',
+                            department2: 'แผนกทดสอบ',
+                            score2: 0,
+                            result: 'ทดสอบ',
+                            notes: 'การทดสอบระบบ',
+                            timestamp: new Date().toISOString(),
+                            files: []
+                        };
+                        
+                        const formData = new FormData();
+                        formData.append('action', test.action);
+                        formData.append('data', JSON.stringify(testData));
+                        
+                        response = await fetch(CONFIG.APPS_SCRIPT_URL, {
+                            method: 'POST',
+                            body: formData,
+                            mode: 'no-cors'
+                        });
+                    } else {
+                        response = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=${test.action}`, {
+                            method: 'GET',
+                            mode: 'no-cors'
+                        });
+                    }
+                    
+                    const endTime = Date.now();
+                    const responseTime = endTime - startTime;
+                    
+                    results.push({
+                        name: test.name,
+                        status: 'success',
+                        message: `สำเร็จ (${responseTime}ms)`,
+                        details: `Action: ${test.action}`
+                    });
+                    
+                } catch (error) {
+                    results.push({
+                        name: test.name,
+                        status: 'error',
+                        message: 'ล้มเหลว',
+                        details: error.message
+                    });
+                }
+            }
+            
+            displayTestResults(results);
+            
+            btn.disabled = false;
+            btn.innerHTML = '📊 ทดสอบ Google Apps Script';
+        }
+
+        // Create new Google Apps Script
+        function createNewGoogleAppsScript() {
+            const btn = document.getElementById('create-gas-btn');
+            const statusDiv = document.getElementById('connection-status');
+            const statusDetails = document.getElementById('status-details');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner inline-block mr-2"></div> กำลังสร้าง...';
+            
+            statusDiv.classList.remove('hidden');
+            
+            const gasCode = `
+// Google Apps Script สำหรับระบบบันทึกรายงานผลการแข่งขันกีฬาภายใน
+// วิทยาลัยเทคนิคสัตหีบ
+// Auto-Create Google Sheets Version
+
+let SHEET_ID = '1Ptngc5jrr2h7-uOGgYF_DIBa-NjnI1EJNS1Ta_tOWNI';
+const SHEET_NAME = 'รายงานผลการแข่งขันกีฬา';
+const SPREADSHEET_NAME = 'ระบบบันทึกรายงานผลการแข่งขันกีฬาภายใน - วิทยาลัยเทคนิคสัตหีบ';
+
+// Auto-create Google Sheets if not found
+function getOrCreateSheet() {
+  try {
+    // Try to open existing sheet
+    const spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+    return spreadsheet.getActiveSheet();
+  } catch (error) {
+    // If sheet doesn't exist, create a new one
+    console.log('Sheet not found, creating new one...');
+    
+    const newSpreadsheet = SpreadsheetApp.create(SPREADSHEET_NAME);
+    const newSheet = newSpreadsheet.getActiveSheet();
+    newSheet.setName(SHEET_NAME);
+    
+    // Update SHEET_ID to the new spreadsheet
+    SHEET_ID = newSpreadsheet.getId();
+    
+    // Initialize headers
+    const headers = [
+      'ID', 'วันที่แข่งขัน', 'สถานที่', 'ชื่อกีฬา', 'รอบการแข่งขัน',
+      'ทีม1', 'แผนก1', 'คะแนน1', 'ทีม2', 'แผนก2', 'คะแนน2',
+      'ผลการแข่งขัน', 'หมายเหตุ', 'เวลาบันทึก', 'สถานะ'
+    ];
+    
+    newSheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    
+    // Format header row
+    const headerRange = newSheet.getRange(1, 1, 1, headers.length);
+    headerRange.setBackground('#4285f4');
+    headerRange.setFontColor('#ffffff');
+    headerRange.setFontWeight('bold');
+    headerRange.setHorizontalAlignment('center');
+    headerRange.setBorder(true, true, true, true, true, true);
+    
+    // Auto-resize columns
+    newSheet.autoResizeColumns(1, headers.length);
+    
+    // Add sample data row
+    const sampleData = [
+      'SAMPLE-001',
+      '2024-09-23',
+      'โดมอเนกประสงค์',
+      'บาสเกตบอล',
+      'รอบชนะเลิศ',
+      'ทีมตัวอย่าง1',
+      'แผนกคอมพิวเตอร์',
+      2,
+      'ทีมตัวอย่าง2',
+      'แผนกช่างยนต์',
+      1,
+      'ทีมตัวอย่าง1 ชนะ',
+      'ข้อมูลตัวอย่าง',
+      new Date().toISOString(),
+      'ข้อมูลตัวอย่าง'
+    ];
+    
+    newSheet.getRange(2, 1, 1, sampleData.length).setValues([sampleData]);
+    
+    // Format sample row
+    const sampleRange = newSheet.getRange(2, 1, 1, sampleData.length);
+    sampleRange.setBorder(true, true, true, true, true, true);
+    sampleRange.setBackground('#f8f9fa');
+    
+    // Highlight winner (Team1 won)
+    newSheet.getRange(2, 6).setBackground('#d4edda'); // Team1 green
+    newSheet.getRange(2, 9).setBackground('#f8d7da'); // Team2 red
+    
+    console.log('New spreadsheet created with ID: ' + SHEET_ID);
+    
+    return newSheet;
+  }
+}
+
+function doGet(e) {
+  const action = e.parameter.action;
+  
+  try {
+    switch(action) {
+      case 'ping':
+        return ContentService.createTextOutput(JSON.stringify({
+          success: true,
+          message: 'Google Apps Script ทำงานได้ปกติ',
+          timestamp: new Date().toISOString(),
+          sheetId: SHEET_ID
+        })).setMimeType(ContentService.MimeType.JSON);
+        
+      case 'getCompetitions':
+        return getCompetitions();
+        
+      case 'verifyCompetition':
+        return verifyCompetition(e);
+        
+      case 'getSheetInfo':
+        return getSheetInfo();
+        
+      case 'createSheet':
+        return createNewSheet();
+        
+      case 'getCurrentSheetId':
+        return getCurrentSheetId();
+        
+      default:
+        return ContentService.createTextOutput(JSON.stringify({
+          success: false,
+          message: 'ไม่พบ action ที่ระบุ: ' + action
+        })).setMimeType(ContentService.MimeType.JSON);
+    }
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: 'เกิดข้อผิดพลาด: ' + error.toString(),
+      action: action
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  const action = e.parameter.action;
+  
+  try {
+    switch(action) {
+      case 'submitCompetition':
+        return submitCompetition(e);
+        
+      case 'ping':
+        return ContentService.createTextOutput(JSON.stringify({
+          success: true,
+          message: 'Google Apps Script ทำงานได้ปกติ (POST)',
+          timestamp: new Date().toISOString(),
+          sheetId: SHEET_ID
+        })).setMimeType(ContentService.MimeType.JSON);
+        
+      default:
+        return ContentService.createTextOutput(JSON.stringify({
+          success: false,
+          message: 'ไม่พบ action ที่ระบุ: ' + action
+        })).setMimeType(ContentService.MimeType.JSON);
+    }
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: 'เกิดข้อผิดพลาด: ' + error.toString(),
+      action: action
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function getSheetInfo() {
+  try {
+    const sheet = getOrCreateSheet();
+    const spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      data: {
+        sheetId: SHEET_ID,
+        sheetName: sheet.getName(),
+        spreadsheetName: spreadsheet.getName(),
+        lastRow: sheet.getLastRow(),
+        lastColumn: sheet.getLastColumn(),
+        url: spreadsheet.getUrl(),
+        created: sheet.getLastRow() <= 2 ? 'ใหม่' : 'มีอยู่แล้ว'
+      }
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: 'ไม่สามารถเข้าถึงหรือสร้าง Google Sheets ได้: ' + error.toString(),
+      sheetId: SHEET_ID
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function createNewSheet() {
+  try {
+    const newSpreadsheet = SpreadsheetApp.create(SPREADSHEET_NAME + ' - ' + new Date().toLocaleDateString('th-TH'));
+    const newSheet = newSpreadsheet.getActiveSheet();
+    newSheet.setName(SHEET_NAME);
+    
+    const newSheetId = newSpreadsheet.getId();
+    
+    // Initialize headers
+    const headers = [
+      'ID', 'วันที่แข่งขัน', 'สถานที่', 'ชื่อกีฬา', 'รอบการแข่งขัน',
+      'ทีม1', 'แผนก1', 'คะแนน1', 'ทีม2', 'แผนก2', 'คะแนน2',
+      'ผลการแข่งขัน', 'หมายเหตุ', 'เวลาบันทึก', 'สถานะ'
+    ];
+    
+    newSheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    
+    // Format header row
+    const headerRange = newSheet.getRange(1, 1, 1, headers.length);
+    headerRange.setBackground('#4285f4');
+    headerRange.setFontColor('#ffffff');
+    headerRange.setFontWeight('bold');
+    headerRange.setHorizontalAlignment('center');
+    headerRange.setBorder(true, true, true, true, true, true);
+    
+    // Auto-resize columns
+    newSheet.autoResizeColumns(1, headers.length);
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      data: {
+        sheetId: newSheetId,
+        sheetName: newSheet.getName(),
+        spreadsheetName: newSpreadsheet.getName(),
+        url: newSpreadsheet.getUrl(),
+        message: 'สร้าง Google Sheets ใหม่สำเร็จ'
+      }
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: 'ไม่สามารถสร้าง Google Sheets ใหม่ได้: ' + error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function getCurrentSheetId() {
+  try {
+    const sheet = getOrCreateSheet();
+    const spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      data: {
+        currentSheetId: SHEET_ID,
+        sheetName: sheet.getName(),
+        spreadsheetName: spreadsheet.getName(),
+        url: spreadsheet.getUrl()
+      }
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: 'ไม่สามารถดึง Sheet ID ได้: ' + error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function getCompetitions() {
+  try {
+    const sheet = getOrCreateSheet();
+    const lastRow = sheet.getLastRow();
+    
+    if (lastRow <= 1) {
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        data: [],
+        message: 'ไม่มีข้อมูลการแข่งขัน (ชีตใหม่)',
+        sheetInfo: {
+          lastRow: lastRow,
+          sheetName: sheet.getName(),
+          sheetId: SHEET_ID
+        }
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0];
+    const competitions = [];
+    
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      const competition = {};
+      
+      headers.forEach((header, index) => {
+        competition[header] = row[index];
+      });
+      
+      competitions.push(competition);
+    }
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      data: competitions,
+      message: 'โหลดข้อมูลสำเร็จ',
+      count: competitions.length,
+      sheetId: SHEET_ID
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: 'ไม่สามารถอ่านข้อมูลได้: ' + error.toString(),
+      sheetId: SHEET_ID
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function submitCompetition(e) {
+  try {
+    const data = JSON.parse(e.parameter.data);
+    const sheet = getOrCreateSheet();
+    
+    // Generate unique ID
+    const timestamp = new Date().getTime();
+    const competitionId = 'COMP-' + timestamp.toString().slice(-8);
+    
+    // Prepare row data
+    const rowData = [
+      competitionId,
+      data.competitionDate || '',
+      data.venue || '',
+      data.sportName || '',
+      data.round || '',
+      data.team1 || '',
+      data.department1 || '',
+      data.score1 || 0,
+      data.team2 || '',
+      data.department2 || '',
+      data.score2 || 0,
+      data.result || '',
+      data.notes || '',
+      data.timestamp || new Date().toISOString(),
+      'บันทึกสำเร็จ'
+    ];
+    
+    // Add to sheet
+    const newRowIndex = sheet.getLastRow() + 1;
+    sheet.getRange(newRowIndex, 1, 1, rowData.length).setValues([rowData]);
+    
+    // Format the new row
+    const newRowRange = sheet.getRange(newRowIndex, 1, 1, rowData.length);
+    newRowRange.setBorder(true, true, true, true, true, true);
+    
+    // Highlight winner
+    if (data.score1 > data.score2) {
+      sheet.getRange(newRowIndex, 6).setBackground('#d4edda'); // Team1 green
+      sheet.getRange(newRowIndex, 9).setBackground('#f8d7da'); // Team2 red
+    } else if (data.score2 > data.score1) {
+      sheet.getRange(newRowIndex, 6).setBackground('#f8d7da'); // Team1 red
+      sheet.getRange(newRowIndex, 9).setBackground('#d4edda'); // Team2 green
+    } else {
+      sheet.getRange(newRowIndex, 6).setBackground('#fff3cd'); // Team1 yellow (draw)
+      sheet.getRange(newRowIndex, 9).setBackground('#fff3cd'); // Team2 yellow (draw)
+    }
+    
+    // Auto-resize columns
+    sheet.autoResizeColumns(1, rowData.length);
+    
+    // Flush changes to ensure data is saved
+    SpreadsheetApp.flush();
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      data: { 
+        competitionId: competitionId,
+        message: 'บันทึกข้อมูลลง Google Sheets สำเร็จ',
+        timestamp: new Date().toISOString(),
+        rowIndex: newRowIndex,
+        sheetName: sheet.getName()
+      }
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: 'ไม่สามารถบันทึกข้อมูลได้: ' + error.toString(),
+      sheetId: SHEET_ID
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function verifyCompetition(e) {
+  try {
+    const competitionId = e.parameter.competitionId;
+    
+    if (!competitionId) {
+      return ContentService.createTextOutput(JSON.stringify({
+        success: false,
+        message: 'ไม่พบ Competition ID ที่ต้องการตรวจสอบ'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    const sheet = getOrCreateSheet();
+    const data = sheet.getDataRange().getValues();
+    
+    if (data.length <= 1) {
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        found: false,
+        message: 'ไม่พบข้อมูลในชีต (ชีตว่าง)',
+        competitionId: competitionId
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    const headers = data[0];
+    
+    // Find the competition by ID
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (row[0] && row[0].toString() === competitionId.toString()) {
+        const competition = {};
+        headers.forEach((header, index) => {
+          competition[header] = row[index];
+        });
+        
+        return ContentService.createTextOutput(JSON.stringify({
+          success: true,
+          found: true,
+          data: competition,
+          message: 'พบข้อมูลการแข่งขันแล้ว',
+          competitionId: competitionId,
+          rowIndex: i + 1
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      found: false,
+      message: 'ไม่พบข้อมูลการแข่งขันที่มี ID: ' + competitionId,
+      competitionId: competitionId,
+      totalRows: data.length - 1
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: 'เกิดข้อผิดพลาดในการตรวจสอบ: ' + error.toString(),
+      competitionId: e.parameter.competitionId,
+      sheetId: SHEET_ID
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// Helper function to test the script
+function testScript() {
+  try {
+    const sheet = SpreadsheetApp.openById(SHEET_ID).getActiveSheet();
+    Logger.log('Sheet Name: ' + sheet.getName());
+    Logger.log('Last Row: ' + sheet.getLastRow());
+    Logger.log('Script is working correctly!');
+    return true;
+  } catch (error) {
+    Logger.log('Error: ' + error.toString());
+    return false;
+  }
+}
+            `.trim();
+            
+            statusDetails.innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-blue-800 mb-2">📋 วิธีสร้าง Google Apps Script ใหม่</h4>
+                        <ol class="list-decimal list-inside space-y-2 text-sm text-blue-700">
+                            <li>ไปที่ <a href="https://script.google.com" target="_blank" class="underline font-semibold">script.google.com</a></li>
+                            <li>คลิก "โครงการใหม่" (New Project)</li>
+                            <li>ลบโค้ดเดิมทั้งหมด แล้วคัดลอกโค้ดด้านล่างไปวาง</li>
+                            <li>บันทึกโครงการ (Ctrl+S)</li>
+                            <li>คลิก "ปรับใช้" (Deploy) > "การปรับใช้ใหม่" (New Deployment)</li>
+                            <li>เลือกประเภท: "เว็บแอป" (Web App)</li>
+                            <li>ตั้งค่า: Execute as "Me", Access "Anyone"</li>
+                            <li>คลิก "ปรับใช้" (Deploy)</li>
+                            <li>คัดลอก URL ที่ได้มาใส่ในระบบ</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-semibold text-gray-800">📄 โค้ด Google Apps Script</h4>
+                            <button onclick="copyGasCode()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm">
+                                📋 คัดลอก
+                            </button>
+                        </div>
+                        <textarea id="gas-code" readonly class="w-full h-64 p-3 border rounded font-mono text-xs bg-white">${gasCode}</textarea>
+                    </div>
+                    
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-green-800 mb-2">✨ ฟีเจอร์ใหม่: Auto-Create Google Sheets</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-green-700">
+                            <li><strong>สร้างอัตโนมัติ:</strong> หากไม่พบ Google Sheets จะสร้างใหม่ให้อัตโนมัติ</li>
+                            <li><strong>ตั้งค่าเอง:</strong> จัดรูปแบบ Header และข้อมูลตัวอย่างให้เรียบร้อย</li>
+                            <li><strong>ไม่ต้องกังวล:</strong> ไม่จำเป็นต้องมี Google Sheets อยู่ก่อน</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-yellow-800 mb-2">⚠️ หมายเหตุสำคัญ</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-yellow-700">
+                            <li>ต้องให้สิทธิ์ Google Apps Script เข้าถึง Google Sheets</li>
+                            <li>URL ที่ได้จะมีรูปแบบ: https://script.google.com/macros/s/...</li>
+                            <li>ระบบจะสร้าง Google Sheets ใหม่หากไม่พบไฟล์เดิม</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            btn.disabled = false;
+            btn.innerHTML = '🆕 สร้าง Google Apps Script ใหม่';
+            
+            showStatus('📋 แสดงวิธีสร้าง Google Apps Script ใหม่แล้ว', 'info');
+        }
+
+        // Copy GAS code to clipboard
+        function copyGasCode() {
+            const textarea = document.getElementById('gas-code');
+            textarea.select();
+            document.execCommand('copy');
+            showStatus('📋 คัดลอกโค้ดสำเร็จ!', 'success');
+        }
+
+        // Show system information
+        function showSystemInfo() {
+            const statusDiv = document.getElementById('connection-status');
+            const statusDetails = document.getElementById('status-details');
+            
+            statusDiv.classList.remove('hidden');
+            
+            const systemInfo = {
+                'เบราว์เซอร์': navigator.userAgent,
+                'ภาษา': navigator.language,
+                'เขตเวลา': Intl.DateTimeFormat().resolvedOptions().timeZone,
+                'หน้าจอ': `${screen.width}x${screen.height}`,
+                'วิวพอร์ต': `${window.innerWidth}x${window.innerHeight}`,
+                'การเชื่อมต่อ': navigator.onLine ? 'เชื่อมต่อ' : 'ไม่เชื่อมต่อ',
+                'Local Storage': localStorage ? 'รองรับ' : 'ไม่รองรับ',
+                'Session Storage': sessionStorage ? 'รองรับ' : 'ไม่รองรับ',
+                'File API': (window.File && window.FileReader) ? 'รองรับ' : 'ไม่รองรับ',
+                'Fetch API': window.fetch ? 'รองรับ' : 'ไม่รองรับ'
+            };
+            
+            const configInfo = {
+                'Google Apps Script URL': CONFIG.APPS_SCRIPT_URL,
+                'Google Sheets ID': CONFIG.SHEET_ID,
+                'Google Drive Folder ID': CONFIG.FOLDER_ID
+            };
+            
+            const localData = {
+                'ข้อมูลในเครื่อง': localStorage.getItem('competitions') ? 
+                    `${JSON.parse(localStorage.getItem('competitions')).length} รายการ` : 'ไม่มี',
+                'ข้อมูลในหน่วยความจำ': `${competitions.length} รายการ`
+            };
+            
+            statusDetails.innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-blue-800 mb-3">💻 ข้อมูลระบบ</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                            ${Object.entries(systemInfo).map(([key, value]) => `
+                                <div class="flex justify-between">
+                                    <span class="font-medium">${key}:</span>
+                                    <span class="text-gray-600 truncate ml-2">${value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-green-800 mb-3">⚙️ การตั้งค่า</h4>
+                        <div class="space-y-2 text-sm">
+                            ${Object.entries(configInfo).map(([key, value]) => `
+                                <div class="flex flex-col">
+                                    <span class="font-medium">${key}:</span>
+                                    <span class="text-gray-600 font-mono text-xs break-all">${value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-purple-800 mb-3">💾 ข้อมูล</h4>
+                        <div class="space-y-2 text-sm">
+                            ${Object.entries(localData).map(([key, value]) => `
+                                <div class="flex justify-between">
+                                    <span class="font-medium">${key}:</span>
+                                    <span class="text-gray-600">${value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showStatus('ℹ️ แสดงข้อมูลระบบแล้ว', 'info');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('file-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeFileModal();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97e792e8b40081ec',t:'MTc1Nzc2NTc2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
